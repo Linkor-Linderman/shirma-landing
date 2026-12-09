@@ -23,7 +23,7 @@ const inter = Inter({
 
 const plex = IBM_Plex_Mono({
   subsets: ["cyrillic", "latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-plex",
   display: "swap",
 });
@@ -60,9 +60,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const ymId = sanitizeYmId(process.env.NEXT_PUBLIC_YM_ID);
 
   return (
-    <html lang="ru" className={`${manrope.variable} ${inter.variable} ${plex.variable}`}>
-      <body>
-        <a className="skip-link" href="#content">
+    <html
+      lang="ru"
+      className={`${manrope.variable} ${inter.variable} ${plex.variable}`}
+    >
+      <body className="min-h-screen bg-background text-foreground antialiased">
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-navy focus:shadow-md focus:ring-2 focus:ring-ring"
+        >
           К содержанию
         </a>
         {children}
