@@ -154,13 +154,13 @@ export function LeadForm({ submissionsOpen }: LeadFormProps) {
           <div className="space-y-1.5">
             <p className="text-sm font-semibold text-[#065F46]">
               {formCopy.successTitle}:{" "}
-              <span className="font-mono">{submittedContact}</span>
+              <span className="font-medium">{submittedContact}</span>
             </p>
             <p className="text-sm leading-relaxed text-[#065F46]/90">
               {formCopy.success}
             </p>
             {status === "preview-success" ? (
-              <p className="font-mono text-[11px] text-[#065F46]/75">
+              <p className="text-xs text-[#065F46]/80">
                 {formCopy.previewSuccessNote}
               </p>
             ) : null}
@@ -196,7 +196,7 @@ export function LeadForm({ submissionsOpen }: LeadFormProps) {
             setContact(event.target.value);
             if (error) setError("");
           }}
-          className="h-11 flex-1 font-mono text-sm"
+          className="h-11 flex-1 text-sm"
         />
 
         <Button

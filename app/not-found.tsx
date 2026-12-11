@@ -15,7 +15,7 @@ export default function NotFound() {
         className="flex flex-1 items-center py-20 sm:py-28"
       >
         <div className="mx-auto max-w-xl px-4 text-center sm:px-6">
-          <p className="font-mono text-sm font-medium text-[#94A3B8]">404</p>
+          <p className="text-sm font-medium tabular-nums text-[#64748B]">404</p>
           <h1 className="mt-3 text-3xl font-bold tracking-[-0.025em] text-[#111827] sm:text-4xl">
             {notFoundCopy.title}
           </h1>
