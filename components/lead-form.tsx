@@ -1,26 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { captureAttribution, type Attribution } from "@/lib/analytics/attribution";
 import { track } from "@/lib/analytics/track";
 import { consentCopy, formCopy } from "@/lib/content";
-import type { FieldErrors, LeadApiResult } from "@/lib/lead/types";
-import { validateLead } from "@/lib/lead/validate";
-
-const FIELD_IDS: Record<keyof FieldErrors, string> = {
-  name: "lead-name",
-  contactMethod: "lead-telegram",
-  contactValue: "lead-contact",
-  message: "lead-message",
-  consent: "lead-consent",
-};
+import type { LeadApiResult } from "@/lib/lead/types";
+import { normalizeEmail, normalizeTelegram } from "@/lib/lead/validate";
 
 type LeadFormProps = {
   submissionsOpen: boolean;
 };
 
-function writeAttribution(form: HTMLFormElement | null, attribution: Attribution) {
+function detectContact(
+  raw: string,
+): { method: "email" | "telegram"; value: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const email = normalizeEmail(trimmed);
+  if (email) return { method: "email", value: email };
+  const telegram = normalizeTelegram(trimmed);
+  if (telegram) return { method: "telegram", value: telegram };
+  return null;
+}
+
+function writeAttribution(
+  form: HTMLFormElement | null,
+  attribution: Attribution,
+) {
   if (!form) return;
   const values: Record<string, string> = {
     utm_source: attribution.utm_source,
@@ -36,17 +47,14 @@ function writeAttribution(form: HTMLFormElement | null, attribution: Attribution
 }
 
 export function LeadForm({ submissionsOpen }: LeadFormProps) {
-  const hintId = useId();
-  const [name, setName] = useState("");
-  const [contactMethod, setContactMethod] = useState<"" | "telegram" | "email">("");
-  const [contactValue, setContactValue] = useState("");
-  const [message, setMessage] = useState("");
+  const [contact, setContact] = useState("");
   const [consent, setConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [summary, setSummary] = useState("");
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "success" | "preview-success"
+  >("idle");
+  const [submittedContact, setSubmittedContact] = useState("");
   const started = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -60,54 +68,34 @@ export function LeadForm({ submissionsOpen }: LeadFormProps) {
     track("form_start");
   }
 
-  function clearError(field: keyof FieldErrors) {
-    setErrors((current) => {
-      if (!current[field]) return current;
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
-  }
-
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSummary("");
-    setErrorMessage("");
+    setError("");
 
-    const fresh = captureAttribution();
-    writeAttribution(formRef.current, fresh);
-
-    const result = validateLead({
-      name,
-      contactMethod,
-      contactValue,
-      message,
-      consent,
-      utmSource: fresh.utm_source,
-      utmMedium: fresh.utm_medium,
-      utmCampaign: fresh.utm_campaign,
-      utmContent: fresh.utm_content,
-      referrer: fresh.referrer,
-    });
-
-    if (!result.ok) {
-      setErrors(result.fields);
-      setSummary(formCopy.errorSummary);
-      const first = (Object.keys(FIELD_IDS) as Array<keyof FieldErrors>).find((key) => result.fields[key]);
-      if (first) document.getElementById(FIELD_IDS[first])?.focus();
+    const parsed = detectContact(contact);
+    if (!parsed) {
+      setError(formCopy.errorSummary);
+      document.getElementById("pilot-contact")?.focus();
       return;
     }
 
-    setErrors({});
-
-    if (!submissionsOpen) {
-      document.getElementById("form-closed")?.focus();
+    if (!consent) {
+      setError(formCopy.errors.consent);
+      document.getElementById("pilot-consent")?.focus();
       return;
     }
 
     if (honeypot) {
-      setStatus("error");
-      setErrorMessage(formCopy.badRequest);
+      setError(formCopy.badRequest);
+      return;
+    }
+
+    const fresh = captureAttribution();
+    writeAttribution(formRef.current, fresh);
+
+    if (!submissionsOpen) {
+      setSubmittedContact(parsed.value);
+      setStatus("preview-success");
       return;
     }
 
@@ -117,251 +105,183 @@ export function LeadForm({ submissionsOpen }: LeadFormProps) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: result.lead.name,
-          contactMethod: result.lead.contactMethod,
-          contactValue: result.lead.contactValue,
-          message: result.lead.message,
+          name: "Пилот Ширмы",
+          contactMethod: parsed.method,
+          contactValue: parsed.value,
+          message: "Запрос доступа к пилоту с лендинга",
           consent: true,
           hp_website: honeypot,
-          utm_source: result.lead.utmSource,
-          utm_medium: result.lead.utmMedium,
-          utm_campaign: result.lead.utmCampaign,
-          utm_content: result.lead.utmContent,
-          referrer: result.lead.referrer,
+          utm_source: fresh.utm_source,
+          utm_medium: fresh.utm_medium,
+          utm_campaign: fresh.utm_campaign,
+          utm_content: fresh.utm_content,
+          referrer: fresh.referrer,
         }),
       });
       const data = (await response.json()) as LeadApiResult;
       if (data.ok) {
         track("form_submit_success");
+        setSubmittedContact(parsed.value);
         setStatus("success");
-        document.getElementById("form-status")?.focus();
-        return;
-      }
-      if (data.error === "validation" && data.fields) {
-        setStatus("idle");
-        setErrors(data.fields);
-        setSummary(data.message);
         return;
       }
       if (data.error === "disabled") {
-        setStatus("idle");
-        document.getElementById("form-closed")?.focus();
+        setSubmittedContact(parsed.value);
+        setStatus("preview-success");
         return;
       }
-      setStatus("error");
-      setErrorMessage(data.message || formCopy.generic);
-      document.getElementById("form-status")?.focus();
+      setStatus("idle");
+      setError(data.message || formCopy.generic);
     } catch {
-      setStatus("error");
-      setErrorMessage(formCopy.network);
-      document.getElementById("form-status")?.focus();
+      setStatus("idle");
+      setError(formCopy.network);
     }
   }
 
-  const contactLabel =
-    contactMethod === "email"
-      ? formCopy.emailLabel
-      : contactMethod === "telegram"
-        ? formCopy.telegramLabel
-        : formCopy.contactLabel;
+  if (status === "success" || status === "preview-success") {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-5 text-left"
+      >
+        <div className="flex items-start gap-3">
+          <CheckCircle2
+            strokeWidth={1.75}
+            className="mt-0.5 h-5 w-5 shrink-0 text-[#0F764A]"
+            aria-hidden="true"
+          />
+          <div className="space-y-1.5">
+            <p className="text-sm font-semibold text-[#065F46]">
+              {formCopy.successTitle}:{" "}
+              <span className="font-mono">{submittedContact}</span>
+            </p>
+            <p className="text-sm leading-relaxed text-[#065F46]/90">
+              {formCopy.success}
+            </p>
+            {status === "preview-success" ? (
+              <p className="font-mono text-[11px] text-[#065F46]/75">
+                {formCopy.previewSuccessNote}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form
       ref={formRef}
-      className="lead-form"
       onSubmit={onSubmit}
       onFocus={markStarted}
       noValidate
       aria-busy={status === "submitting"}
+      className="space-y-3"
     >
-      {submissionsOpen ? null : (
-        <div className="closed-banner" id="form-closed" tabIndex={-1} role="status">
-          <strong>{formCopy.disabledTitle}</strong>
-          <p>{formCopy.disabled}</p>
-        </div>
-      )}
+      <div className="flex flex-col gap-2.5 sm:flex-row">
+        <label htmlFor="pilot-contact" className="sr-only">
+          Telegram или email
+        </label>
+        <Input
+          id="pilot-contact"
+          name="contactValue"
+          type="text"
+          autoComplete="email"
+          placeholder={formCopy.contactPlaceholder}
+          value={contact}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "pilot-contact-error" : undefined}
+          onChange={(event) => {
+            setContact(event.target.value);
+            if (error) setError("");
+          }}
+          className="h-11 flex-1 font-mono text-sm"
+        />
 
-      {status === "success" ? (
-        <p className="form-success" id="form-status" tabIndex={-1} role="status">
-          {formCopy.success}
-        </p>
-      ) : (
-        <>
-          <div className="form-status" id="form-status" tabIndex={-1} role="status" aria-live="polite">
-            {summary ? <p className="field-error">{summary}</p> : null}
-            {status === "error" ? <p className="field-error">{errorMessage}</p> : null}
-          </div>
-
-          <div className="field">
-            <label htmlFor="lead-name">
-              {formCopy.nameLabel}
-              <span className="req" aria-hidden="true"> *</span>
-            </label>
-            <input
-              id="lead-name"
-              name="name"
-              className="control"
-              autoComplete="name"
-              maxLength={80}
-              value={name}
-              aria-invalid={errors.name ? true : undefined}
-              aria-describedby={errors.name ? "lead-name-error" : undefined}
-              onChange={(event) => {
-                setName(event.target.value);
-                clearError("name");
-              }}
-            />
-            {errors.name ? (
-              <p className="field-error" id="lead-name-error">{errors.name}</p>
-            ) : null}
-          </div>
-
-          <fieldset className="field" aria-describedby={errors.contactMethod ? "lead-method-error" : undefined}>
-            <legend>
-              {formCopy.contactLegend}
-              <span className="req" aria-hidden="true"> *</span>
-            </legend>
-            <div className="choices">
-              <label className="choice">
-                <input
-                  id="lead-telegram"
-                  type="radio"
-                  name="contactMethod"
-                  value="telegram"
-                  checked={contactMethod === "telegram"}
-                  onChange={() => {
-                    setContactMethod("telegram");
-                    clearError("contactMethod");
-                    clearError("contactValue");
-                  }}
-                />
-                <span>{formCopy.telegram}</span>
-              </label>
-              <label className="choice">
-                <input
-                  id="lead-email"
-                  type="radio"
-                  name="contactMethod"
-                  value="email"
-                  checked={contactMethod === "email"}
-                  onChange={() => {
-                    setContactMethod("email");
-                    clearError("contactMethod");
-                    clearError("contactValue");
-                  }}
-                />
-                <span>{formCopy.email}</span>
-              </label>
-            </div>
-            {errors.contactMethod ? (
-              <p className="field-error" id="lead-method-error">{errors.contactMethod}</p>
-            ) : null}
-          </fieldset>
-
-          <div className="field">
-            <label htmlFor="lead-contact">
-              {contactLabel}
-              <span className="req" aria-hidden="true"> *</span>
-            </label>
-            <input
-              id="lead-contact"
-              name="contactValue"
-              className="control"
-              inputMode={contactMethod === "email" ? "email" : "text"}
-              autoComplete={contactMethod === "email" ? "email" : "off"}
-              placeholder={contactMethod === "email" ? formCopy.emailPlaceholder : contactMethod === "telegram" ? formCopy.telegramPlaceholder : ""}
-              maxLength={254}
-              value={contactValue}
-              aria-invalid={errors.contactValue ? true : undefined}
-              aria-describedby={errors.contactValue ? "lead-contact-error" : undefined}
-              onChange={(event) => {
-                setContactValue(event.target.value);
-                clearError("contactValue");
-              }}
-            />
-            {errors.contactValue ? (
-              <p className="field-error" id="lead-contact-error">{errors.contactValue}</p>
-            ) : null}
-          </div>
-
-          <div className="field">
-            <label htmlFor="lead-message">{formCopy.messageLabel}</label>
-            <textarea
-              id="lead-message"
-              name="message"
-              className="control control-area"
-              rows={5}
-              maxLength={2000}
-              value={message}
-              aria-invalid={errors.message ? true : undefined}
-              aria-describedby={`${hintId}${errors.message ? " lead-message-error" : ""}`}
-              onChange={(event) => {
-                setMessage(event.target.value);
-                clearError("message");
-              }}
-            />
-            <p className="fine" id={hintId}>{formCopy.messageHint}</p>
-            {errors.message ? (
-              <p className="field-error" id="lead-message-error">{errors.message}</p>
-            ) : null}
-          </div>
-
-          <div className="field">
-            <label className="consent" htmlFor="lead-consent">
-              <input
-                id="lead-consent"
-                name="consent"
-                type="checkbox"
-                checked={consent}
-                aria-invalid={errors.consent ? true : undefined}
-                aria-describedby={errors.consent ? "lead-consent-error consent-note" : "consent-note"}
-                onChange={(event) => {
-                  setConsent(event.target.checked);
-                  clearError("consent");
-                }}
+        <Button
+          type="submit"
+          size="lg"
+          disabled={status === "submitting"}
+          className="h-11 shrink-0 px-5"
+        >
+          {status === "submitting" ? (
+            <>
+              <Loader2
+                strokeWidth={1.75}
+                className="h-4 w-4 animate-spin"
+                aria-hidden="true"
               />
-              <span>
-                {consentCopy.text}{" "}
-                <Link href="/privacy" target="_blank" rel="noopener noreferrer">
-                  {consentCopy.link}
-                  <span className="visually-hidden"> (откроется в новой вкладке)</span>
-                </Link>
-                <span className="req" aria-hidden="true"> *</span>
-              </span>
-            </label>
-            <p className="draft-note" id="consent-note">{consentCopy.temporaryNote}</p>
-            {errors.consent ? (
-              <p className="field-error" id="lead-consent-error">{errors.consent}</p>
-            ) : null}
-          </div>
+              <span>{formCopy.submitting}</span>
+            </>
+          ) : (
+            <>
+              <span>{formCopy.submit}</span>
+              <ArrowRight strokeWidth={1.75} className="h-4 w-4" aria-hidden="true" />
+            </>
+          )}
+        </Button>
+      </div>
 
-          <div className="hp" aria-hidden="true">
-            <label htmlFor="hp-website">Сайт</label>
-            <input
-              id="hp-website"
-              name="hp_website"
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              value={honeypot}
-              onChange={(event) => setHoneypot(event.target.value)}
-            />
-          </div>
+      {error ? (
+        <p
+          id="pilot-contact-error"
+          role="alert"
+          className="flex items-center gap-1.5 text-xs font-medium text-[#DC2626]"
+        >
+          <AlertCircle strokeWidth={1.75} className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </p>
+      ) : null}
 
-          <input type="hidden" name="utm_source" defaultValue="" />
-          <input type="hidden" name="utm_medium" defaultValue="" />
-          <input type="hidden" name="utm_campaign" defaultValue="" />
-          <input type="hidden" name="utm_content" defaultValue="" />
-          <input type="hidden" name="referrer" defaultValue="" />
+      <div className="flex items-center gap-2 pt-0.5">
+        <Checkbox
+          id="pilot-consent"
+          checked={consent}
+          onCheckedChange={(checked) => {
+            setConsent(checked === true);
+            if (error) setError("");
+          }}
+          className="h-4 w-4"
+        />
+        <label
+          htmlFor="pilot-consent"
+          className="cursor-pointer text-xs text-[#525B65]"
+        >
+          {consentCopy.text} (
+          <Link
+            href="/privacy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-[#111827]"
+          >
+            {consentCopy.link}
+          </Link>
+          )
+        </label>
+      </div>
 
-          <button className="btn btn-primary" type="submit" disabled={status === "submitting"}>
-            {status === "submitting" ? formCopy.submitting : formCopy.submit}
-          </button>
-          <noscript>
-            <p className="fine">{formCopy.noscript}</p>
-          </noscript>
-        </>
-      )}
+      <div
+        className="pointer-events-none fixed -left-[10000px] h-px w-px overflow-hidden"
+        aria-hidden="true"
+      >
+        <label htmlFor="hp-website">Сайт</label>
+        <input
+          id="hp-website"
+          name="hp_website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(event) => setHoneypot(event.target.value)}
+        />
+      </div>
+
+      <input type="hidden" name="utm_source" defaultValue="" />
+      <input type="hidden" name="utm_medium" defaultValue="" />
+      <input type="hidden" name="utm_campaign" defaultValue="" />
+      <input type="hidden" name="utm_content" defaultValue="" />
+      <input type="hidden" name="referrer" defaultValue="" />
     </form>
   );
 }
