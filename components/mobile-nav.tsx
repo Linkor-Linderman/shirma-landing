@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { NetworkStatusPill } from "@/components/network-status";
 import { Button } from "@/components/ui/button";
 import { navLinks } from "@/lib/content";
 
@@ -21,9 +22,9 @@ export function MobileNav() {
         onClick={() => setOpen((prev) => !prev)}
       >
         {open ? (
-          <X className="h-5 w-5" aria-hidden="true" />
+          <X strokeWidth={1.75} className="h-4 w-4" aria-hidden="true" />
         ) : (
-          <Menu className="h-5 w-5" aria-hidden="true" />
+          <Menu strokeWidth={1.75} className="h-4 w-4" aria-hidden="true" />
         )}
       </Button>
 
@@ -31,15 +32,18 @@ export function MobileNav() {
         <nav
           id="mobile-nav-panel"
           aria-label="Мобильная навигация"
-          className="absolute inset-x-0 top-full border-b border-border bg-card px-4 py-3 shadow-lg"
+          className="absolute inset-x-0 top-full border-b border-[#E2E6EA] bg-white px-4 py-3"
         >
-          <ul className="flex flex-col gap-1">
+          <div className="mb-2.5 pb-2.5 border-b border-[#E2E6EA]">
+            <NetworkStatusPill />
+          </div>
+          <ul className="flex flex-col gap-0.5">
             {navLinks.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary/80 hover:text-brand-navy"
+                  className="block rounded-md px-3 py-2 text-sm font-medium text-[#111827] transition-colors hover:bg-[#F8F9FA] hover:text-[#0F764A]"
                 >
                   {item.label}
                 </Link>

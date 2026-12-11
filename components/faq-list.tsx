@@ -10,7 +10,7 @@ import { faq } from "@/lib/content";
 
 export function FaqList() {
   return (
-    <div className="rounded-2xl border border-border bg-card px-6 shadow-[0_1px_2px_rgba(19,40,68,0.04)] sm:px-8">
+    <div className="rounded-xl border border-[#E2E6EA] bg-white px-5 sm:px-6">
       <Accordion type="single" collapsible className="w-full">
         {faq.items.map((item, index) => (
           <AccordionItem key={item.question} value={`item-${index}`}>

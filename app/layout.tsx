@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter, Manrope } from "next/font/google";
+import { Golos_Text, JetBrains_Mono } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
 import { meta } from "@/lib/content";
@@ -7,24 +7,17 @@ import { sanitizeYmId } from "@/lib/analytics/ym";
 import { isSitePublic } from "@/lib/site";
 import "./globals.css";
 
-const manrope = Manrope({
+const golos = Golos_Text({
   subsets: ["cyrillic", "latin"],
-  weight: ["700", "800"],
-  variable: "--font-manrope",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-golos",
   display: "swap",
 });
 
-const inter = Inter({
+const jetbrains = JetBrains_Mono({
   subsets: ["cyrillic", "latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const plex = IBM_Plex_Mono({
-  subsets: ["cyrillic", "latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex",
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
@@ -52,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF8F4",
+  themeColor: "#F8F9FA",
   colorScheme: "light",
 };
 
@@ -60,14 +53,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const ymId = sanitizeYmId(process.env.NEXT_PUBLIC_YM_ID);
 
   return (
-    <html
-      lang="ru"
-      className={`${manrope.variable} ${inter.variable} ${plex.variable}`}
-    >
+    <html lang="ru" className={`${golos.variable} ${jetbrains.variable}`}>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <a
           href="#content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-navy focus:shadow-md focus:ring-2 focus:ring-ring"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:border focus:border-border focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:ring-2 focus:ring-ring"
         >
           К содержанию
         </a>

@@ -13,10 +13,7 @@ const AccordionItem = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <AccordionPrimitive.Item
     ref={ref}
-    className={cn(
-      "border-b border-border last:border-b-0",
-      className,
-    )}
+    className={cn("border-b border-[#E2E6EA] last:border-b-0", className)}
     {...props}
   />
 ));
@@ -30,13 +27,16 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "flex flex-1 items-center justify-between gap-4 py-5 text-left font-display text-base font-bold text-brand-navy transition-colors hover:text-brand-navy-deep cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md sm:text-lg [&[data-state=open]>svg]:rotate-180",
+        "flex flex-1 items-center justify-between gap-4 py-4.5 text-left text-[15px] font-medium text-[#111827] transition-colors hover:text-[#0F764A] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md sm:text-base [&[data-state=open]>svg]:rotate-180",
         className,
       )}
       {...props}
     >
       {children}
-      <ChevronDown className="h-5 w-5 shrink-0 text-brand-haze transition-transform duration-200" />
+      <ChevronDown
+        strokeWidth={1.75}
+        className="h-4 w-4 shrink-0 text-[#94A3B8] transition-transform duration-150"
+      />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ));
@@ -48,7 +48,7 @@ const AccordionContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <AccordionPrimitive.Content
     ref={ref}
-    className="overflow-hidden text-sm leading-relaxed text-muted-foreground data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down sm:text-base"
+    className="overflow-hidden text-sm leading-relaxed text-[#525B65] data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...props}
   >
     <div className={cn("pb-5 pr-8 pt-0", className)}>{children}</div>

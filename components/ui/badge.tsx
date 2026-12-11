@@ -3,22 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-tight transition-colors",
+  "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium transition-colors",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-border bg-secondary text-secondary-foreground",
-        outline: "border-border bg-card text-foreground",
-        emerald:
-          "border-brand-emerald/25 bg-brand-emerald-soft text-brand-emerald",
-        gold: "border-brand-gold/45 bg-brand-gold-soft text-brand-navy-deep",
-        navySoft:
-          "border-brand-navy/15 bg-brand-navy/6 text-brand-navy",
+        default: "border-transparent bg-[#0F764A] text-white",
+        money: "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]",
+        entity: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1E40AF]",
+        formula: "border-[#E5E7EB] bg-[#F3F4F6] text-[#374151]",
+        outline: "border-[#E2E6EA] bg-white text-[#525B65]",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "outline",
     },
   },
 );

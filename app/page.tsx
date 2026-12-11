@@ -1,625 +1,397 @@
 import {
-  ArrowRight,
-  Briefcase,
-  Calculator,
   Check,
-  CheckCircle2,
-  CloudUpload,
-  Code2,
-  Cpu,
   FileSpreadsheet,
-  GitBranch,
-  Layers,
-  Laptop,
-  Lock,
-  Plug,
   RotateCcw,
-  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
-  TrendingUp,
-  UserCheck,
-  Users,
   WifiOff,
-  X,
 } from "lucide-react";
-import { CtaLink } from "@/components/cta-link";
+import { DemoTriggerButton } from "@/components/demo-trigger-button";
 import { FaqList } from "@/components/faq-list";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { HeroWorkbench } from "@/components/hero-workbench";
 import { LeadForm } from "@/components/lead-form";
-import { ScenariosTabs } from "@/components/scenarios-tabs";
+import { OfflineMonitor } from "@/components/offline-monitor";
 import { ScrollDepth } from "@/components/scroll-depth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  audience,
+  comparison,
   faq,
   formCopy,
   hero,
   howItWorks,
+  offlineCheck,
   scenarios,
-  security,
-  workarounds,
 } from "@/lib/content";
 import { submissionsEnabled } from "@/lib/site";
 
-const stepIcons = [
-  FileSpreadsheet,
-  SlidersHorizontal,
-  CloudUpload,
-  RotateCcw,
-] as const;
-
-const layerIcons = [GitBranch, Cpu, UserCheck] as const;
-const securityIcons = [WifiOff, Code2, ShieldAlert] as const;
-const audienceIcons = [Briefcase, TrendingUp, Calculator, Users] as const;
-const roadmapIcons = [Layers, Laptop, Plug] as const;
+const stepIcons = [SlidersHorizontal, ShieldCheck, RotateCcw] as const;
 
 export default function HomePage() {
   return (
     <>
-      <Header ctaHref="#form" />
+      <Header ctaHref="#demo" />
 
       <main id="content" tabIndex={-1}>
-        {/* HERO */}
+        {/* 1. HERO + INTERACTIVE EXCEL WORKBENCH */}
         <section
           aria-labelledby="hero-title"
-          className="relative overflow-hidden border-b border-border/80 bg-grid-subtle"
+          className="relative overflow-hidden border-b border-[#E2E6EA] bg-[#F8F9FA]"
         >
+          {/* Subtle 1px spreadsheet cell grid fading smoothly to edges */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b from-background/95 via-background/70 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 top-12 h-80 w-80 rounded-full bg-brand-gold/12 blur-3xl"
+            className="hero-sheet-grid pointer-events-none absolute inset-0"
           />
 
-          <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-11 lg:px-8 lg:pb-24 lg:pt-12">
+          <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:px-8 lg:pb-24 lg:pt-16">
+            {/* Compact centered header */}
             <div className="mx-auto max-w-3xl text-center">
-              <Badge
-                variant="emerald"
-                className="mb-4 px-3.5 py-1 text-xs shadow-2xs"
-              >
-                <span
-                  className="h-2 w-2 rounded-full bg-brand-emerald"
+              <div className="mb-4 inline-flex items-center gap-2 rounded-md border border-[#E2E6EA] bg-white px-2.5 py-1 font-mono text-[11px] font-medium tracking-wide text-[#525B65]">
+                <FileSpreadsheet
+                  strokeWidth={1.75}
+                  className="h-3.5 w-3.5 text-[#0F764A]"
                   aria-hidden="true"
                 />
-                {hero.badge}
-              </Badge>
+                <span>{hero.tag}</span>
+              </div>
 
               <h1
                 id="hero-title"
-                className="font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-brand-navy-deep text-balance sm:text-5xl lg:text-[48px]"
+                className="text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-[#111827] text-balance sm:text-[42px] lg:text-[48px]"
               >
                 {hero.title}
               </h1>
 
-              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-[#525B65] sm:text-[18px]">
                 {hero.subtitle}
               </p>
 
-              <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Button asChild size="lg" className="w-full sm:w-auto">
-                  <CtaLink href="#form" location="hero">
-                    {hero.primaryCta}
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </CtaLink>
-                </Button>
+              <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
+                <DemoTriggerButton label={hero.primaryCta} />
                 <Button
                   asChild
                   variant="outline"
                   size="lg"
                   className="w-full sm:w-auto"
                 >
-                  <a href="#how">{hero.secondaryCta}</a>
+                  <a href="#offline">
+                    <WifiOff
+                      strokeWidth={1.75}
+                      className="h-4 w-4 text-[#525B65]"
+                      aria-hidden="true"
+                    />
+                    <span>{hero.secondaryCta}</span>
+                  </a>
                 </Button>
               </div>
 
-              <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground sm:text-sm">
-                {hero.trustPoints.map((point) => (
-                  <li key={point} className="inline-flex items-center gap-2">
-                    <CheckCircle2
-                      className="h-4 w-4 shrink-0 text-brand-emerald"
-                      aria-hidden="true"
-                    />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-3.5 text-[13px] text-[#64748B]">
+                {hero.microCaption}
+              </p>
             </div>
 
-            <div className="mx-auto mt-8 max-w-5xl lg:mt-9">
+            {/* Interactive Excel Workbench */}
+            <div className="mx-auto mt-9 max-w-5xl sm:mt-11">
               <HeroWorkbench />
             </div>
           </div>
         </section>
 
-        {/* HOW IT WORKS + 3-LAYER CLASSIFICATION */}
+        {/* 2. HOW IT WORKS (3-column crisp 1px grid) */}
         <section
           id="how"
           data-depth="how_it_works"
           aria-labelledby="how-title"
-          className="scroll-mt-20 py-16 sm:py-24"
+          className="scroll-mt-16 border-b border-[#E2E6EA] bg-white py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl space-y-3">
-              <Badge variant="navySoft">{howItWorks.eyebrow}</Badge>
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#0F764A]">
+                {howItWorks.eyebrow}
+              </p>
               <h2
                 id="how-title"
-                className="font-display text-3xl font-extrabold tracking-tight text-brand-navy-deep text-balance sm:text-4xl"
+                className="mt-2 text-2xl font-bold leading-tight tracking-[-0.025em] text-[#111827] text-balance sm:text-3xl lg:text-[34px]"
               >
                 {howItWorks.title}
               </h2>
-              <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {howItWorks.subtitle}
-              </p>
             </div>
 
-            <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-10 grid overflow-hidden rounded-xl border border-[#E2E6EA] bg-[#E2E6EA] gap-px lg:grid-cols-3">
               {howItWorks.steps.map((step, index) => {
-                const Icon = stepIcons[index] ?? FileSpreadsheet;
+                const Icon = stepIcons[index] ?? ShieldCheck;
                 return (
-                  <li key={step.num}>
-                    <Card className="h-full border-border transition-shadow hover:shadow-md">
-                      <CardHeader className="pb-3">
-                        <div className="mb-3 flex items-center justify-between">
-                          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-navy/7 text-brand-navy">
-                            <Icon className="h-5 w-5" aria-hidden="true" />
-                          </span>
-                          <span className="font-mono text-xs font-semibold text-brand-haze">
-                            {step.num}
-                          </span>
-                        </div>
-                        <CardTitle className="text-base sm:text-lg">
-                          {step.title}
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <CardDescription className="text-sm leading-relaxed">
-                          {step.description}
-                        </CardDescription>
-                      </CardContent>
-                    </Card>
+                  <li
+                    key={step.num}
+                    className="flex flex-col justify-between bg-white p-6 sm:p-7"
+                  >
+                    <div>
+                      <div className="mb-5 flex items-center justify-between">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E6EA] bg-[#F8F9FA] text-[#0F764A]">
+                          <Icon
+                            strokeWidth={1.75}
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <span className="font-mono text-xs font-medium text-[#94A3B8]">
+                          ШАГ {step.num}
+                        </span>
+                      </div>
+
+                      <h3 className="text-base font-semibold tracking-[-0.01em] text-[#111827] sm:text-[17px]">
+                        {step.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#525B65]">
+                        {step.description}
+                      </p>
+                    </div>
+
+                    {step.tags.length > 0 ? (
+                      <div className="mt-5 flex flex-wrap gap-1.5 border-t border-[#E2E6EA] pt-4">
+                        {step.tags.map((tag) => (
+                          <Badge
+                            key={tag.label}
+                            variant={tag.tone}
+                            className="font-mono text-[11px]"
+                          >
+                            {tag.label}
+                          </Badge>
+                        ))}
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
             </ol>
-
-            {/* 3-Layer Classification */}
-            <div className="mt-16 rounded-3xl border border-border bg-secondary/50 p-6 sm:p-8 lg:p-10">
-              <div className="max-w-2xl space-y-2">
-                <h3 className="font-display text-2xl font-extrabold tracking-tight text-brand-navy-deep sm:text-3xl">
-                  {howItWorks.layersTitle}
-                </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {howItWorks.layersSubtitle}
-                </p>
-              </div>
-
-              <div className="mt-8 grid gap-5 lg:grid-cols-3">
-                {howItWorks.layers.map((layer, index) => {
-                  const Icon = layerIcons[index] ?? GitBranch;
-                  return (
-                    <Card key={layer.layer} className="border-border bg-card">
-                      <CardHeader className="pb-3">
-                        <div className="mb-2 flex items-center gap-2.5">
-                          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-brand-gold-soft text-brand-navy">
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                          <span className="font-mono text-xs font-semibold text-brand-haze">
-                            {layer.layer}
-                          </span>
-                        </div>
-                        <CardTitle className="text-lg">{layer.title}</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="space-y-2.5 text-sm leading-relaxed text-muted-foreground">
-                          {layer.points.map((point) => (
-                            <li key={point} className="flex items-start gap-2.5">
-                              <Check
-                                className="mt-1 h-4 w-4 shrink-0 text-brand-emerald"
-                                aria-hidden="true"
-                              />
-                              <span>{point}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         </section>
 
-        {/* SCENARIOS (TO-BE) */}
+        {/* 3. DARK TECHNICAL BLOCK: OFFLINE VERIFICATION (#0F172A) */}
         <section
-          id="scenarios"
-          aria-labelledby="scenarios-title"
-          className="scroll-mt-20 border-y border-border/80 bg-secondary/40 py-16 sm:py-24"
+          id="offline"
+          aria-labelledby="offline-title"
+          className="scroll-mt-16 border-b border-[#1E293B] bg-[#0F172A] py-16 text-white sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl space-y-3">
-              <Badge variant="gold">{scenarios.eyebrow}</Badge>
-              <h2
-                id="scenarios-title"
-                className="font-display text-3xl font-extrabold tracking-tight text-brand-navy-deep text-balance sm:text-4xl"
-              >
-                {scenarios.title}
-              </h2>
-              <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {scenarios.subtitle}
-              </p>
-            </div>
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12">
+              <div>
+                <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#10B981]">
+                  {offlineCheck.eyebrow}
+                </p>
+                <h2
+                  id="offline-title"
+                  className="mt-2 text-2xl font-bold leading-tight tracking-[-0.025em] text-white text-balance sm:text-3xl lg:text-[34px]"
+                >
+                  {offlineCheck.title}
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-slate-300">
+                  {offlineCheck.subtitle}
+                </p>
 
-            <div className="mt-10">
-              <ScenariosTabs />
+                <ol className="mt-7 space-y-3.5">
+                  {offlineCheck.steps.map((step) => (
+                    <li
+                      key={step.num}
+                      className="flex items-start gap-3.5 rounded-lg border border-[#1E293B] bg-[#111C31]/70 px-4 py-3 text-sm leading-relaxed text-slate-200"
+                    >
+                      <span className="mt-0.5 font-mono text-xs font-semibold text-[#10B981]">
+                        {step.num}
+                      </span>
+                      <span>
+                        {"boldPrefix" in step ? (
+                          <>
+                            <strong className="font-semibold text-white">
+                              {step.boldPrefix}
+                            </strong>
+                            {step.rest}
+                          </>
+                        ) : (
+                          step.text
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <OfflineMonitor />
             </div>
           </div>
         </section>
 
-        {/* AS-IS VS SHIRMA */}
+        {/* 4. COMPARISON TABLE (#compare) */}
         <section
           id="compare"
           aria-labelledby="compare-title"
-          className="scroll-mt-20 py-16 sm:py-24"
+          className="scroll-mt-16 border-b border-[#E2E6EA] bg-[#F8F9FA] py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl space-y-3">
-              <Badge variant="navySoft">{workarounds.eyebrow}</Badge>
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#0F764A]">
+                {comparison.eyebrow}
+              </p>
               <h2
                 id="compare-title"
-                className="font-display text-3xl font-extrabold tracking-tight text-brand-navy-deep text-balance sm:text-4xl"
+                className="mt-2 text-2xl font-bold leading-tight tracking-[-0.025em] text-[#111827] text-balance sm:text-3xl lg:text-[34px]"
               >
-                {workarounds.title}
+                {comparison.title}
               </h2>
-              <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {workarounds.subtitle}
-              </p>
             </div>
 
-            <div className="mt-12 grid gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-start">
-              <div className="grid gap-4 sm:grid-cols-2">
-                {workarounds.items.map((item) => (
-                  <Card
-                    key={item.name}
-                    className="border-border bg-card last:sm:col-span-2"
-                  >
-                    <CardHeader className="pb-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <CardTitle className="text-base">{item.name}</CardTitle>
-                        <Badge
-                          variant="secondary"
-                          className="shrink-0 text-[11px] text-muted-foreground"
+            <div className="mt-9 overflow-x-auto rounded-xl border border-[#E2E6EA] bg-white">
+              <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#E2E6EA] bg-[#F8F9FA] text-xs font-semibold text-[#525B65]">
+                    <th className="w-[24%] border-r border-[#E2E6EA] px-4 py-3.5">
+                      {comparison.columns[0]}
+                    </th>
+                    <th className="w-[24%] border-r border-[#E2E6EA] px-4 py-3.5">
+                      {comparison.columns[1]}
+                    </th>
+                    <th className="w-[24%] border-r border-[#E2E6EA] px-4 py-3.5">
+                      {comparison.columns[2]}
+                    </th>
+                    <th className="w-[28%] border-x-2 border-t-2 border-[#0F764A] bg-[#ECFDF5] px-4 py-3.5 text-[#065F46]">
+                      {comparison.columns[3]}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparison.rows.map((row, idx) => {
+                    const isLast = idx === comparison.rows.length - 1;
+                    return (
+                      <tr
+                        key={row.criterion}
+                        className="border-b border-[#E2E6EA] last:border-b-0"
+                      >
+                        <th
+                          scope="row"
+                          className="border-r border-[#E2E6EA] px-4 py-4 font-medium text-[#111827]"
                         >
-                          {item.tag}
-                        </Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-2.5 text-sm">
-                      <p className="text-muted-foreground">{item.how}</p>
-                      <div className="flex items-start gap-2 rounded-lg bg-destructive/6 px-3 py-2 text-xs leading-relaxed text-destructive">
-                        <X
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{item.loss}</span>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-
-              <Card className="border-brand-navy/25 bg-brand-navy-deep text-white shadow-lg lg:sticky lg:top-24">
-                <CardHeader className="space-y-3 pb-4">
-                  <Badge className="w-fit border border-brand-gold/40 bg-brand-gold/15 text-brand-gold">
-                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    {workarounds.shirmaSolution.badge}
-                  </Badge>
-                  <CardTitle className="text-2xl leading-snug text-white">
-                    {workarounds.shirmaSolution.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <ul className="space-y-3.5 text-sm leading-relaxed text-white/85">
-                    {workarounds.shirmaSolution.points.map((point) => (
-                      <li key={point} className="flex items-start gap-3">
-                        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-emerald/25 text-emerald-300">
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        </span>
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <Button
-                    asChild
-                    size="lg"
-                    className="w-full bg-brand-gold text-brand-navy-deep hover:bg-brand-gold/90"
-                  >
-                    <a href="#form">
-                      {hero.primaryCta}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  </Button>
-                </CardContent>
-              </Card>
+                          {row.criterion}
+                        </th>
+                        <td className="border-r border-[#E2E6EA] px-4 py-4 text-[#525B65]">
+                          {row.manual}
+                        </td>
+                        <td className="border-r border-[#E2E6EA] px-4 py-4 text-[#525B65]">
+                          {row.fake}
+                        </td>
+                        <td
+                          className={`border-x-2 border-[#0F764A] bg-[#ECFDF5]/35 px-4 py-4 font-medium text-[#065F46] ${
+                            isLast ? "border-b-2" : ""
+                          }`}
+                        >
+                          <span className="inline-flex items-start gap-2">
+                            <Check
+                              strokeWidth={2}
+                              className="mt-0.5 h-4 w-4 shrink-0 text-[#0F764A]"
+                              aria-hidden="true"
+                            />
+                            <span>{row.shirma}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
 
-        {/* SECURITY & DATA BOUNDARY */}
+        {/* 5. SCENARIOS (A1 / B1 / C1 cards) */}
         <section
-          id="security"
-          aria-labelledby="security-title"
-          className="scroll-mt-20 bg-brand-navy-deep py-16 text-white sm:py-24"
+          id="scenarios"
+          aria-labelledby="scenarios-title"
+          className="scroll-mt-16 border-b border-[#E2E6EA] bg-white py-16 sm:py-24"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl space-y-3">
-              <Badge className="border border-brand-gold/40 bg-brand-gold/15 text-brand-gold">
-                {security.eyebrow}
-              </Badge>
-              <h2
-                id="security-title"
-                className="font-display text-3xl font-extrabold tracking-tight text-white text-balance sm:text-4xl"
-              >
-                {security.title}
-              </h2>
-              <p className="text-base leading-relaxed text-white/75 sm:text-lg">
-                {security.subtitle}
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#0F764A]">
+                {scenarios.eyebrow}
               </p>
-            </div>
-
-            {/* Local vs Cloud boundary */}
-            <div className="mt-12 grid gap-6 lg:grid-cols-2">
-              <div className="rounded-2xl border border-white/15 bg-background p-6 text-foreground shadow-lg sm:p-8">
-                <div className="mb-5 flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-emerald-soft text-brand-emerald">
-                    <Lock className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-brand-emerald">
-                      Локальный периметр
-                    </p>
-                    <h3 className="font-display text-xl font-bold text-brand-navy">
-                      {security.staysLabel}
-                    </h3>
-                  </div>
-                </div>
-                <ul className="space-y-3 text-sm leading-relaxed text-foreground">
-                  {security.stays.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-brand-emerald"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur-xs sm:p-8">
-                <div className="mb-5 flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-gold/20 text-brand-gold">
-                    <CloudUpload className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-brand-gold">
-                      Обезличенный файл
-                    </p>
-                    <h3 className="font-display text-xl font-bold text-white">
-                      {security.leavesLabel}
-                    </h3>
-                  </div>
-                </div>
-                <ul className="space-y-3 text-sm leading-relaxed text-white/85">
-                  {security.leaves.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <ArrowRight
-                        className="mt-0.5 h-4 w-4 shrink-0 text-brand-gold"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {/* 3 Trust Pillars */}
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {security.pillars.map((pillar, index) => {
-                const Icon = securityIcons[index] ?? ShieldCheck;
-                return (
-                  <div
-                    key={pillar.title}
-                    className="rounded-2xl border border-white/12 bg-white/[0.04] p-6"
-                  >
-                    <Icon
-                      className="mb-4 h-5 w-5 text-brand-gold"
-                      aria-hidden="true"
-                    />
-                    <h3 className="font-display text-lg font-bold text-white">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-white/70">
-                      {pillar.description}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="mt-8 inline-flex max-w-3xl items-start gap-3 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-xs leading-relaxed text-white/75">
-              <ShieldCheck
-                className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
-                aria-hidden="true"
-              />
-              <span>{security.disclaimer}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* AUDIENCE & ROADMAP */}
-        <section
-          aria-labelledby="audience-title"
-          className="border-b border-border/80 py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl space-y-3">
-              <Badge variant="navySoft">{audience.eyebrow}</Badge>
               <h2
-                id="audience-title"
-                className="font-display text-3xl font-extrabold tracking-tight text-brand-navy-deep text-balance sm:text-4xl"
+                id="scenarios-title"
+                className="mt-2 text-2xl font-bold leading-tight tracking-[-0.025em] text-[#111827] text-balance sm:text-3xl lg:text-[34px]"
               >
-                {audience.title}
+                {scenarios.title}
               </h2>
-              <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {audience.subtitle}
-              </p>
             </div>
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {audience.roles.map((role, index) => {
-                const Icon = audienceIcons[index] ?? Briefcase;
-                return (
-                  <Card key={role.title} className="border-border bg-card">
-                    <CardHeader className="pb-2">
-                      <span className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-brand-navy">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
+            <div className="mt-9 grid gap-4 md:grid-cols-3">
+              {scenarios.items.map((item) => (
+                <article
+                  key={item.coord}
+                  className="flex flex-col justify-between rounded-xl border border-[#E2E6EA] bg-white p-6 transition-colors hover:border-[#CBD5E1]"
+                >
+                  <div>
+                    <div className="mb-4 flex items-center justify-between border-b border-[#E2E6EA] pb-3">
+                      <span className="font-mono text-xs font-semibold text-[#94A3B8]">
+                        {item.coord}
                       </span>
-                      <CardTitle className="text-base sm:text-lg">
-                        {role.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-sm leading-relaxed">
-                        {role.description}
-                      </CardDescription>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-
-            {/* Roadmap */}
-            <div className="mt-16 space-y-6">
-              <div className="max-w-2xl space-y-2">
-                <h3 className="font-display text-2xl font-extrabold tracking-tight text-brand-navy-deep">
-                  {audience.roadmapTitle}
-                </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {audience.roadmapSubtitle}
-                </p>
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-3">
-                {audience.roadmap.map((item, index) => {
-                  const Icon = roadmapIcons[index] ?? Layers;
-                  return (
-                    <Card
-                      key={item.stage}
-                      className={
-                        item.current
-                          ? "border-brand-navy/35 bg-card shadow-md ring-1 ring-brand-navy/10"
-                          : "border-border bg-secondary/35"
-                      }
-                    >
-                      <CardHeader className="pb-2">
-                        <div className="mb-2 flex items-center justify-between gap-2">
-                          <Badge
-                            variant={item.current ? "emerald" : "secondary"}
-                            className="text-[11px]"
-                          >
-                            {item.stage}
-                          </Badge>
-                          <Icon
-                            className="h-4 w-4 text-brand-haze"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <CardTitle className="text-lg">{item.title}</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <CardDescription className="text-sm leading-relaxed">
-                          {item.description}
-                        </CardDescription>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
+                      <span className="font-mono text-[11px] text-[#0F764A]">
+                        .xlsx / .csv
+                      </span>
+                    </div>
+                    <h3 className="text-base font-semibold tracking-[-0.01em] text-[#111827]">
+                      {item.role}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#525B65]">
+                      {item.description}
+                    </p>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* FAQ */}
+        {/* 6. FAQ + FINAL COMPACT PILOT CTA */}
         <section
           id="faq"
           aria-labelledby="faq-title"
-          className="scroll-mt-20 bg-secondary/40 py-16 sm:py-24"
+          className="scroll-mt-16 bg-[#F8F9FA] py-16 sm:py-24"
         >
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-10 space-y-3 text-center">
-              <Badge variant="navySoft">{faq.eyebrow}</Badge>
+          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-8">
+              <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#0F764A]">
+                {faq.eyebrow}
+              </p>
               <h2
                 id="faq-title"
-                className="font-display text-3xl font-extrabold tracking-tight text-brand-navy-deep text-balance sm:text-4xl"
+                className="mt-2 text-2xl font-bold leading-tight tracking-[-0.025em] text-[#111827] sm:text-3xl"
               >
                 {faq.title}
               </h2>
             </div>
-            <FaqList />
-          </div>
-        </section>
 
-        {/* LEAD / EARLY ACCESS FORM */}
-        <section
-          id="form"
-          data-depth="form"
-          aria-labelledby="form-title"
-          className="scroll-mt-20 border-t border-border/80 py-16 sm:py-24"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-start lg:gap-14">
-              <div className="space-y-6 lg:pt-4">
-                <Badge variant="gold">{formCopy.eyebrow}</Badge>
-                <h2
-                  id="form-title"
-                  className="font-display text-3xl font-extrabold leading-tight tracking-tight text-brand-navy-deep text-balance sm:text-4xl"
-                >
+            <FaqList />
+
+            {/* Final compact CTA block */}
+            <div
+              id="form"
+              data-depth="form"
+              className="mt-14 scroll-mt-20 rounded-xl border border-[#E2E6EA] bg-white p-6 sm:p-8"
+            >
+              <div className="max-w-xl">
+                <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#0F764A]">
+                  Пилот · Ранний доступ
+                </p>
+                <h2 className="mt-2 text-2xl font-bold tracking-[-0.025em] text-[#111827]">
                   {formCopy.title}
                 </h2>
-                <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#525B65] sm:text-[15px]">
                   {formCopy.subtitle}
                 </p>
-
-                <ul className="space-y-3 pt-2 text-sm text-foreground">
-                  {formCopy.highlights.map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <CheckCircle2
-                        className="mt-0.5 h-5 w-5 shrink-0 text-brand-emerald"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
 
-              <LeadForm submissionsOpen={submissionsEnabled()} />
+              <div className="mt-6">
+                <LeadForm submissionsOpen={submissionsEnabled()} />
+              </div>
             </div>
           </div>
         </section>
