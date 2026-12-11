@@ -2,11 +2,10 @@ import Link from "next/link";
 import { CtaLink } from "@/components/cta-link";
 import { Logo } from "@/components/logo";
 import { MobileNav } from "@/components/mobile-nav";
-import { NetworkStatusPill } from "@/components/network-status";
 import { Button } from "@/components/ui/button";
 import { footer, navLinks } from "@/lib/content";
 
-export function Header({ ctaHref = "/#demo" }: { ctaHref?: string }) {
+export function Header({ ctaHref = "/#form" }: { ctaHref?: string }) {
   return (
     <header
       id="top"
@@ -35,8 +34,7 @@ export function Header({ ctaHref = "/#demo" }: { ctaHref?: string }) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
-          <NetworkStatusPill className="hidden lg:inline-flex" />
+        <div className="flex items-center gap-2">
           <Button asChild size="sm" className="shrink-0">
             <CtaLink href={ctaHref} location="header">
               {footer.headerCta}

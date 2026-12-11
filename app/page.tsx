@@ -6,7 +6,6 @@ import {
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
-  WifiOff,
 } from "lucide-react";
 import { DemoTriggerButton } from "@/components/demo-trigger-button";
 import { FaqList } from "@/components/faq-list";
@@ -14,8 +13,8 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 import { HeroWorkbench } from "@/components/hero-workbench";
 import { LeadForm } from "@/components/lead-form";
-import { OfflineMonitor } from "@/components/offline-monitor";
 import { ScrollDepth } from "@/components/scroll-depth";
+import { SecurityArchitecture } from "@/components/security-architecture";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,7 +23,6 @@ import {
   formCopy,
   hero,
   howItWorks,
-  offlineCheck,
   scenarios,
 } from "@/lib/content";
 import { submissionsEnabled } from "@/lib/site";
@@ -35,7 +33,7 @@ const scenarioIcons = [Briefcase, FileSpreadsheet, Presentation] as const;
 export default function HomePage() {
   return (
     <>
-      <Header ctaHref="#demo" />
+      <Header ctaHref="#form" />
 
       <main id="content" tabIndex={-1}>
         {/* 1. HERO + INTERACTIVE EXCEL WORKBENCH */}
@@ -71,10 +69,10 @@ export default function HomePage() {
                   size="lg"
                   className="w-full sm:w-auto"
                 >
-                  <a href="#offline">
-                    <WifiOff
+                  <a href="#security">
+                    <ShieldCheck
                       strokeWidth={1.75}
-                      className="h-4 w-4 text-[#525B65]"
+                      className="h-4 w-4 text-[#0F764A]"
                       aria-hidden="true"
                     />
                     <span>{hero.secondaryCta}</span>
@@ -164,58 +162,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 3. DARK TECHNICAL BLOCK: OFFLINE VERIFICATION (#0F172A) */}
-        <section
-          id="offline"
-          aria-labelledby="offline-title"
-          className="scroll-mt-16 border-b border-[#1E293B] bg-[#0F172A] py-16 text-white sm:py-24"
-        >
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-center lg:gap-12">
-              <div>
-                <p className="text-sm font-medium text-[#10B981]">
-                  {offlineCheck.eyebrow}
-                </p>
-                <h2
-                  id="offline-title"
-                  className="mt-2 text-2xl font-bold leading-tight tracking-[-0.025em] text-white text-balance sm:text-3xl lg:text-[34px]"
-                >
-                  {offlineCheck.title}
-                </h2>
-                <p className="mt-3 text-base leading-relaxed text-slate-300">
-                  {offlineCheck.subtitle}
-                </p>
-
-                <ol className="mt-7 space-y-3">
-                  {offlineCheck.steps.map((step) => (
-                    <li
-                      key={step.num}
-                      className="flex items-start gap-3.5 rounded-lg border border-[#1E293B] bg-[#111C31]/70 px-4 py-3 text-sm leading-relaxed text-slate-200"
-                    >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#10B981]/15 text-xs font-semibold text-[#10B981]">
-                        {step.num}
-                      </span>
-                      <span>
-                        {"boldPrefix" in step ? (
-                          <>
-                            <strong className="font-semibold text-white">
-                              {step.boldPrefix}
-                            </strong>
-                            {step.rest}
-                          </>
-                        ) : (
-                          step.text
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <OfflineMonitor />
-            </div>
-          </div>
-        </section>
+        {/* 3. DARK ARCHITECTURAL SECURITY BLOCK (#0F172A) */}
+        <SecurityArchitecture />
 
         {/* 4. COMPARISON TABLE (#compare) */}
         <section
@@ -297,7 +245,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 5. SCENARIOS (clean, calm cards without decorative spreadsheet tags) */}
+        {/* 5. SCENARIOS */}
         <section
           id="scenarios"
           aria-labelledby="scenarios-title"

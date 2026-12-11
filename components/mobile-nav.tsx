@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { NetworkStatusPill } from "@/components/network-status";
 import { Button } from "@/components/ui/button";
 import { navLinks } from "@/lib/content";
 
@@ -34,9 +33,6 @@ export function MobileNav() {
           aria-label="Мобильная навигация"
           className="absolute inset-x-0 top-full border-b border-[#E2E6EA] bg-white px-4 py-3"
         >
-          <div className="mb-2.5 pb-2.5 border-b border-[#E2E6EA]">
-            <NetworkStatusPill />
-          </div>
           <ul className="flex flex-col gap-0.5">
             {navLinks.map((item) => (
               <li key={item.href}>
