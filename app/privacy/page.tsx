@@ -38,7 +38,7 @@ export default function PrivacyPage() {
               aria-hidden="true"
             />
             <div className="space-y-1">
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0F764A]">
+              <p className="text-xs font-semibold text-[#0F764A]">
                 Черновик
               </p>
               <p className="text-base font-semibold text-[#111827]">

@@ -181,8 +181,8 @@ export function HeroWorkbench() {
       });
     } else {
       setActiveCell({
-        coord: "AI",
-        formula: "=SHIRMA_RESTORE(Ответ_ИИ; Словарь_RAM)",
+        coord: "ИИ",
+        formula: "=ВОССТАНОВИТЬ(Ответ_ИИ; Словарь)",
       });
     }
   }
@@ -552,7 +552,7 @@ export function HeroWorkbench() {
               className="h-4 w-4 shrink-0 text-[#0F764A]"
               aria-hidden="true"
             />
-            <span className="font-mono text-xs font-medium text-[#111827]">
+            <span className="text-xs font-medium text-[#111827]">
               {sheetDemo.fileName}
             </span>
           </div>
@@ -611,14 +611,14 @@ export function HeroWorkbench() {
             variant="outline"
             size="sm"
             onClick={cycleK}
-            className="h-[30px] gap-1.5 border-[#E2E6EA] bg-white px-2.5 font-mono text-xs text-[#111827] hover:border-[#0F764A]/40 hover:bg-[#ECFDF5] hover:text-[#065F46]"
+            className="h-[30px] gap-1.5 border-[#E2E6EA] bg-white px-2.5 text-xs text-[#111827] hover:border-[#0F764A]/40 hover:bg-[#ECFDF5] hover:text-[#065F46]"
           >
             <RefreshCw
               strokeWidth={1.75}
               className="h-3.5 w-3.5 text-[#0F764A]"
               aria-hidden="true"
             />
-            <span>Коэффициент ×{kLabel}</span>
+            <span className="tabular-nums">Коэффициент ×{kLabel}</span>
           </Button>
         </div>
       </div>
@@ -630,28 +630,27 @@ export function HeroWorkbench() {
           <div className="flex items-center justify-between gap-2 border-b border-[#E2E6EA] bg-white px-3.5 py-2 text-xs">
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 font-mono text-[11px] font-medium transition-opacity",
+                "inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium transition-opacity",
                 split > 4 ? "text-[#111827] opacity-100" : "opacity-35",
               )}
             >
-              <span className="h-2 w-2 rounded-full bg-[#111827]" aria-hidden="true" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#111827]" aria-hidden="true" />
               Ваш файл
             </span>
 
-            <span className="inline-flex items-center gap-1.5 text-[11px] text-[#94A3B8]">
+            <span className="hidden items-center gap-1.5 text-xs text-[#64748B] sm:inline-flex">
               <ArrowLeftRight strokeWidth={1.75} className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Перетащите линию «Ширмы»</span>
-              <span className="sm:hidden">Свайп ↔ или «Под Ширмой»</span>
+              <span>Перетащите линию «Ширмы»</span>
             </span>
 
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 font-mono text-[11px] font-medium transition-opacity",
+                "inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium tabular-nums transition-opacity",
                 split < 96 ? "text-[#065F46] opacity-100" : "opacity-35",
               )}
             >
-              Видит ИИ · ×{kLabel}
-              <span className="h-2 w-2 rounded-full bg-[#0F764A]" aria-hidden="true" />
+              Видит ИИ (×{kLabel})
+              <span className="h-2 w-2 shrink-0 rounded-full bg-[#0F764A]" aria-hidden="true" />
             </span>
           </div>
 
@@ -708,19 +707,19 @@ export function HeroWorkbench() {
           </div>
 
           {/* Semantic legend strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E6EA] bg-[#FCFDFF] px-3.5 py-2 text-[11px] text-[#525B65]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E6EA] bg-[#FCFDFF] px-3.5 py-2 text-xs text-[#525B65]">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-0.5 font-mono text-[11px] text-[#1E40AF]">
-                Псевдоним · Контрагент
+              <span className="inline-flex items-center rounded border border-[#BFDBFE] bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-medium text-[#1E40AF]">
+                Псевдоним: контрагент
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 font-mono text-[11px] text-[#065F46]">
-                ×{kLabel} · Денежные суммы
+              <span className="inline-flex items-center rounded border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[#065F46]">
+                Масштаб ×{kLabel}: суммы
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded border border-[#E5E7EB] bg-[#F3F4F6] px-2 py-0.5 font-mono text-[11px] text-[#374151]">
-                Без изменений · Шт. и Маржа %
+              <span className="inline-flex items-center rounded border border-[#E5E7EB] bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#374151]">
+                Без изменений: шт. и маржа
               </span>
             </div>
-            <span className="font-mono text-[11px] text-[#94A3B8]">
+            <span className="text-[11px] text-[#64748B]">
               Наведите на ячейку с формулой, чтобы увидеть fx
             </span>
           </div>
@@ -831,7 +830,7 @@ export function HeroWorkbench() {
 
           {/* XML & Hidden Leaks Mini-Audit Report */}
           <div className="border-t border-[#E2E6EA] bg-[#FCFDFF] p-4">
-            <div className="mb-3 flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-wider text-[#525B65]">
+            <div className="mb-3 flex items-center gap-2 text-xs font-medium text-[#525B65]">
               <ShieldCheck
                 strokeWidth={1.75}
                 className="h-4 w-4 text-[#0F764A]"
@@ -846,7 +845,7 @@ export function HeroWorkbench() {
                   className="flex flex-col justify-between rounded-lg border border-[#E2E6EA] bg-white px-3 py-2.5"
                 >
                   <span className="text-xs text-[#525B65]">{item.label}</span>
-                  <div className="mt-1.5 flex items-center gap-1.5 font-mono text-xs font-semibold text-[#065F46]">
+                  <div className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold tabular-nums text-[#065F46]">
                     <CheckCircle2
                       strokeWidth={1.75}
                       className="h-3.5 w-3.5 shrink-0 text-[#0F764A]"
@@ -875,9 +874,9 @@ export function HeroWorkbench() {
                     ? "Восстановленный ответ для отчёта клиенту"
                     : "Ответ ChatGPT / Claude по обезличенной таблице"}
                 </p>
-                <p className="font-mono text-[11px] text-[#94A3B8]">
+                <p className="text-xs tabular-nums text-[#64748B]">
                   {aiRestored
-                    ? `Словарь применён локально · суммы разделены на ${kLabel}`
+                    ? `Словарь применён локально, суммы разделены на ${kLabel}`
                     : `Входящий текст с псевдонимами и масштабом ×${kLabel}`}
                 </p>
               </div>
@@ -888,7 +887,7 @@ export function HeroWorkbench() {
               variant={aiRestored ? "outline" : "default"}
               size="sm"
               onClick={() => setAiRestored((prev) => !prev)}
-              className="gap-1.5 font-mono text-xs"
+              className="gap-1.5 text-xs tabular-nums"
             >
               {aiRestored ? (
                 <>
@@ -997,10 +996,8 @@ export function HeroWorkbench() {
           })}
         </div>
 
-        <div className="hidden items-center gap-2 pr-2 font-mono text-[11px] text-[#94A3B8] lg:flex">
-          <span>RAM only</span>
-          <span aria-hidden="true">·</span>
-          <span>0 B sent</span>
+        <div className="hidden items-center pr-2 text-xs text-[#64748B] lg:flex">
+          <span>Обработка в памяти вкладки</span>
         </div>
       </div>
     </div>
